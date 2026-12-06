@@ -6,25 +6,42 @@
 <title>Smartsense Surveillance System · 3D Digital Twins &amp; YOLOv8</title>
 <style>
 :root{
-  --bg:#080b10;
-  --bg2:#0e131b;
-  --panel:rgba(17,23,33,.78);
-  --card:#121924;
-  --line:rgba(255,255,255,.1);
+  --bg:#070a0f;
+  --bg2:#0c1118;
+  --panel:rgba(15,21,31,.56);
+  --card:rgba(17,24,36,.52);
+  --line:rgba(255,255,255,.12);
   --ink:#eef2f7;
   --muted:#94a3b8;
   --acc:#4fd1c5;
   --amber:#e8a251;
-  --acc-bg:rgba(79,209,197,.14);
+  --acc-bg:rgba(79,209,197,.15);
+  --glass-blur:blur(20px) saturate(145%);
+  --ease:cubic-bezier(.22,1,.36,1);
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
 body{
-  background:radial-gradient(ellipse 80% 50% at 50% -10%,rgba(79,209,197,.14),transparent),var(--bg);
+  background:var(--bg);
   color:var(--ink);
   font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
-  line-height:1.55;overflow-x:hidden;
+  line-height:1.55;overflow-x:hidden;position:relative;
 }
+/* Animated Glassmorphic Ambient Orbs */
+.bg-orbs{position:fixed;inset:0;pointer-events:none;z-index:-1;overflow:hidden}
+.orb{position:absolute;border-radius:50%;filter:blur(90px);opacity:.48;animation:orbFloat 18s var(--ease) infinite alternate}
+.orb-1{width:520px;height:520px;background:radial-gradient(circle,rgba(79,209,197,.35),transparent 70%);top:-120px;left:-100px}
+.orb-2{width:460px;height:460px;background:radial-gradient(circle,rgba(232,162,81,.28),transparent 70%);top:35%;right:-120px;animation-delay:-6s;animation-duration:22s}
+.orb-3{width:500px;height:500px;background:radial-gradient(circle,rgba(56,189,248,.24),transparent 70%);bottom:-140px;left:22%;animation-delay:-11s;animation-duration:25s}
+@keyframes orbFloat{
+  0%{transform:translate3d(0,0,0) scale(1)}
+  50%{transform:translate3d(40px,30px,0) scale(1.08)}
+  100%{transform:translate3d(-30px,50px,0) scale(.96)}
+}
+
+/* Smooth Scroll Reveal */
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .75s var(--ease),transform .75s var(--ease)}
+.reveal.in{opacity:1;transform:translateY(0)}
 
 /* Navbar */
 nav{
@@ -86,15 +103,24 @@ section{padding:64px 0}
 
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
 @media (max-width:600px){.kpis{grid-template-columns:repeat(2,1fr)}}
-.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.kpi{
+  background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;
+  backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 8px 24px rgba(0,0,0,.22);
+  transition:transform .3s var(--ease),border-color .3s;
+}
+.kpi:hover{transform:translateY(-2px);border-color:rgba(79,209,197,.35)}
 .kpi b{display:block;font-size:22px;color:var(--ink)}
 .kpi span{font-size:11.5px;color:var(--muted)}
 
 /* Live Hero Feed Card */
 .feed-card{
   background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden;
-  box-shadow:0 24px 60px rgba(0,0,0,.5);
+  backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 24px 60px rgba(0,0,0,.45);
+  transition:transform .4s var(--ease),border-color .4s;
 }
+.feed-card:hover{transform:translateY(-3px);border-color:rgba(79,209,197,.35)}
 .feed-top{
   padding:11px 16px;display:flex;align-items:center;justify-content:space-between;
   border-bottom:1px solid var(--line);font-size:12.5px;
@@ -117,11 +143,14 @@ section{padding:64px 0}
 .twins{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:20px}
 .twin-card{
   background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;
-  display:flex;flex-direction:column;transition:.2s;
+  backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 14px 36px rgba(0,0,0,.3);
+  display:flex;flex-direction:column;transition:transform .35s var(--ease),border-color .35s,box-shadow .35s;
 }
-.twin-card:hover{border-color:rgba(79,209,197,.42);transform:translateY(-2px)}
+.twin-card:hover{border-color:rgba(79,209,197,.45);transform:translateY(-4px);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 22px 48px rgba(0,0,0,.42)}
 .twin-thumb{height:220px;position:relative;overflow:hidden;background:#090d12}
-.twin-thumb img{width:100%;height:100%;object-fit:cover;display:block;opacity:.92}
+.twin-thumb img{width:100%;height:100%;object-fit:cover;display:block;opacity:.92;transition:transform .6s var(--ease)}
+.twin-card:hover .twin-thumb img{transform:scale(1.04)}
 .twin-thumb .badge{
   position:absolute;top:14px;left:14px;background:rgba(8,11,16,.78);
   border:1px solid var(--line);border-radius:999px;padding:5px 12px;
@@ -136,6 +165,8 @@ section{padding:64px 0}
 /* Live Upload + Gallery */
 .studio-box{
   background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;margin-bottom:24px;
+  backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 14px 36px rgba(0,0,0,.28);
   display:grid;grid-template-columns:1fr 1.1fr;gap:22px;align-items:center;
 }
 @media (max-width:860px){.studio-box{grid-template-columns:1fr}}
@@ -159,17 +190,24 @@ section{padding:64px 0}
 .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
 .g-card{
   background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;
-  cursor:pointer;transition:.18s;
+  backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 10px 26px rgba(0,0,0,.24);
+  cursor:pointer;transition:transform .3s var(--ease),border-color .3s,box-shadow .3s;
 }
-.g-card:hover{transform:translateY(-2px);border-color:rgba(79,209,197,.45)}
-.g-card img{width:100%;height:200px;object-fit:cover;display:block;background:#070a0f}
+.g-card:hover{transform:translateY(-4px);border-color:rgba(79,209,197,.48);box-shadow:0 18px 38px rgba(0,0,0,.38)}
+.g-card img{width:100%;height:200px;object-fit:cover;display:block;background:#070a0f;transition:transform .5s var(--ease)}
+.g-card:hover img{transform:scale(1.03)}
 .g-meta{padding:11px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px}
 .g-meta b{font-size:13px}
 .g-meta span{display:block;font-size:11.5px;color:var(--muted)}
 
 /* Architecture */
 .arch{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
-.arch-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.arch-card{
+  background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;
+  backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07);
+}
 .arch-card h4{font-size:15px;margin-bottom:8px;color:var(--acc)}
 .arch-card code{display:block;font-size:12px;color:#cbd5e1;background:#090d13;padding:10px;border-radius:8px;margin-top:8px;white-space:pre-line}
 
@@ -207,6 +245,7 @@ footer{border-top:1px solid var(--line);padding:26px 24px;text-align:center;colo
 </style>
 </head>
 <body>
+<div class="bg-orbs"><div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div></div>
 <div id="intro">
   <h1>Smartsense Surveillance System</h1>
   <p>Explore the 3D Digital Twins of the Office Floor and Lounge, or inspect real-time YOLOv8s people &amp; occupancy detection across workspace frames.</p>
@@ -519,6 +558,14 @@ document.getElementById('intro-go').onclick = () => {
   intro.classList.add('fade');
   setTimeout(() => intro.remove(), 1100);
 };
+
+/* Smooth Scroll-Reveal Observer */
+const io = new IntersectionObserver(entries => {
+  entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
+}, { threshold: 0.08 });
+document.querySelectorAll('section, .twin-card, .studio-box, .arch-card').forEach(el => {
+  el.classList.add('reveal'); io.observe(el);
+});
 
 /* Sitting & Occupancy Detection Demo */
 const demoData = window.YOLO_SITTING_DEMO || [];
