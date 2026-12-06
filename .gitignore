@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+.yolo_cfg/
+.DS_Store
