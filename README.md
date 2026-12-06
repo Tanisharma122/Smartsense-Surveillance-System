@@ -1,8 +1,51 @@
+<div align="center">
+
 # Smartsense — 3D Digital Twins & Real-Time YOLOv8 People Detection
 
-**Built by Team Lakshya** for **smartSense Consulting Solutions Pvt. Ltd.**
+**Built by Team Lakshya for smartSense Consulting Solutions Pvt. Ltd.**
 
-A full-stack spatial intelligence platform combining **interactive Three.js 3D Digital Twins** (Office Floor & Lounge) with **real-time YOLOv8s person detection** powered by a **FastAPI** backend.
+[![Three.js](https://img.shields.io/badge/3D_Engine-Three.js_r128-000000?style=for-the-badge&logo=threedotjs)](https://threejs.org/)
+[![YOLOv8](https://img.shields.io/badge/Vision-Ultralytics_YOLOv8s-4fd1c5?style=for-the-badge)](https://github.com/ultralytics/ultralytics)
+[![FastAPI](https://img.shields.io/badge/Backend-FastAPI-009688?style=for-the-badge&logo=fastapi)](https://fastapi.tiangolo.com/)
+
+An interactive full-stack spatial intelligence platform uniting **photorealistic Three.js 3D Digital Twins** of the Smartsense office floor and lounge with **real-time YOLOv8s person detection** and live multi-camera CCTV analytics.
+
+</div>
+
+---
+
+## Visual Showcase
+
+### 1. Smooth Cinematic Entry & Landing Experience
+![Cinematic Intro Overlay](docs/screenshots/intro.jpg)
+
+### 2. Smartsense 3D Office Floor (Multi-Row Bays & 360° Person Explorer)
+![Smartsense Office Floor 3D](docs/screenshots/office-floor-3d.jpg)
+- **Multi-Row Layout**: 4 workstation bays on both left and right sides with a **3.4 m center walkway** and **1.8 m cross-aisles** between every row.
+- **360° Person Explorer**: Full 360° camera orbit + omnidirectional `W A S D` / `Arrow` movement (`Shift` to run, `C` to cycle Back / Over-Shoulder / Cinematic / First-Person angles).
+- **Overview Modes**: `Free Look`, `Top-Down` architectural plan, `Cinematic` dolly, `Follow Colleague`, and **5 clean CCTV camera feeds** with live `PERSONS IN FRAME` detection.
+
+### 3. The Lounge 3D Walkthrough (Person Explorer & RC Car Explorer)
+![The Lounge 3D](docs/screenshots/lounge-3d.jpg)
+- **Photorealistic PBR Visuals**: `PMREMGenerator` environment reflections, `2048×2048` soft shadows, raised oak deck, sculpted Togo lounge chairs, woven rattan egg chair, and curved squircle ring lights.
+- **Dual Explorers**: Switch seamlessly between **Person Explorer** and **RC Car Explorer**, plus `Free Look`, `Top-Down`, `Cinematic`, and `CCTV` modes.
+
+### 4. Real-Time YOLOv8s People Detection
+![YOLO People Detection](docs/screenshots/yolo-detection.jpg)
+- Powered by **Ultralytics `yolov8s.pt`** (`class 0: person`), drawing teal bounding boxes, corner brackets, confidence scores, and live per-frame person counts.
+- Includes **16 pre-analyzed workspace & team frames** (**67 total people detected**) plus a **drag-and-drop Live Upload Studio** on the landing page.
+
+---
+
+## Built by Team Lakshya
+
+<div align="center">
+
+![Team Lakshya YOLO Detection](frontend/assets/output/detected_team_lakshya.jpg)
+
+*Team Lakshya detected in real time with YOLOv8s (`8` people detected in frame).*
+
+</div>
 
 ---
 
@@ -19,38 +62,23 @@ smartsense-platform/
 │       ├── images/                 # Raw workspace & Team Lakshya images
 │       ├── output/                 # YOLOv8s-annotated images with bounding boxes
 │       └── detections.js           # Pre-computed detection metadata for offline/instant rendering
-└── backend/
-    ├── server.py                   # FastAPI server (/api/health, /api/detect) + static frontend hosting
-    ├── detector.py                 # Modular Ultralytics YOLOv8s person detection (class 0)
-    ├── models/
-    │   └── yolov8s.pt              # YOLOv8s model weights
-    └── requirements.txt            # Python dependencies
+├── backend/
+│   ├── server.py                   # FastAPI server (/api/health, /api/detect) + static frontend hosting
+│   ├── detector.py                 # Modular Ultralytics YOLOv8s person detection (class 0)
+│   ├── models/
+│   │   └── yolov8s.pt              # YOLOv8s weights
+│   └── requirements.txt            # Python dependencies
+├── docs/
+│   └── screenshots/                # Project showcase screenshots
+└── README.md
 ```
 
 ---
 
-## Key Features
-
-### 1. Interactive 3D Digital Twins (`Three.js`)
-- **Smartsense Office Floor 3D (`frontend/scenes/office-floor-3d.html`)**:
-  - Multi-row workstation layout with a **3.4 m center aisle** and **1.8 m cross-aisles** between every row on both sides.
-  - **360° Person Explorer**: Full 360° camera orbit + omnidirectional `W A S D` / `Arrow` movement (`Shift` to run, `C` to cycle Back / Over-Shoulder / Cinematic / First-Person views).
-  - **Overview Modes**: `Free Look`, `Top-Down` architectural plan, `Cinematic` dolly, `Follow Colleague`, and 5 clean non-green `CCTV` camera feeds with live `PERSONS IN FRAME` counting.
-- **The Lounge 3D (`frontend/scenes/lounge-3d.html`)**:
-  - Photorealistic evening lounge with `PMREMGenerator` environment reflections, raised oak deck, sculpted Togo chairs, woven rattan egg chair, and curved squircle ring lights.
-  - Dual explorers: **Person Explorer** and **RC Car Explorer**, plus `Top-Down`, `Cinematic`, and 4 `CCTV` feeds.
-
-### 2. Real-Time YOLOv8s People Detection (`FastAPI` + `Ultralytics`)
-- Detects people (`class 0`) with configurable confidence threshold (`0.15 – 0.80`), drawing bounding boxes, corner brackets, confidence scores, and per-frame person counts.
-- **16 Workspace & Team Lakshya Frames** pre-analyzed (**67 total people detected**).
-- **Live Upload Studio**: Drag and drop any image on the landing page to run real-time `POST /api/detect` inference.
-
----
-
-## How to Run
+## Quick Start
 
 ### Option A: Full-Stack Mode (Frontend + Live YOLO Backend)
-1. Install dependencies:
+1. Install Python dependencies:
    ```bash
    cd backend
    pip install -r requirements.txt
@@ -62,7 +90,20 @@ smartsense-platform/
 3. Open **http://127.0.0.1:8000** in your browser.
 
 ### Option B: Standalone Offline Mode
-Open `frontend/index.html` directly in any modern browser to explore the landing page, 3D Digital Twins, Team Lakshya showcase, and pre-computed YOLO gallery.
+Open `frontend/index.html` directly in any modern browser to explore the landing page, both 3D Digital Twins, the Team Lakshya showcase, and the 16-frame YOLO gallery.
+
+---
+
+## Controls Reference
+
+| Key / Action | Effect |
+| :--- | :--- |
+| `W A S D` / `Arrow Keys` | Walk / move in all 360° directions |
+| `Shift` | Sprint / move faster |
+| `Mouse Drag` | Orbit camera 360° (Person Explorer) or look around (Free Look) |
+| `C` | Cycle camera angle (Back view, Over shoulder, Cinematic follow, First person) |
+| `H` | Toggle UI visibility |
+| `Scroll Wheel` | Smooth FOV zoom |
 
 ---
 
@@ -70,5 +111,5 @@ Open `frontend/index.html` directly in any modern browser to explore the landing
 
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
-| `GET` | `/api/health` | Returns backend status, model name (`yolov8s`), and weights availability |
-| `POST` | `/api/detect?conf=0.28` | Accepts `multipart/form-data` image `file`, returns `count`, `boxes`, `inference_ms`, and `annotated_data_url` |
+| `GET` | `/api/health` | Returns backend status, active model (`yolov8s`), and weights availability |
+| `POST` | `/api/detect?conf=0.28` | Accepts `multipart/form-data` image `file`; returns `count`, `boxes`, `inference_ms`, and `annotated_data_url` |
