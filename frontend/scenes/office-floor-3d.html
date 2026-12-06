@@ -50,6 +50,12 @@ body.lb #lb1,body.lb #lb2{height:9vh}
   backdrop-filter:blur(14px);transition:background .2s,border-color .2s;
 }
 #hideBtn:hover{background:var(--acc-bg);border-color:var(--acc)}
+.nav-pill{
+  pointer-events:auto;text-decoration:none;font:inherit;font-size:12px;font-weight:500;
+  color:var(--ink);background:var(--panel);border:1px solid var(--line);
+  border-radius:999px;padding:8px 14px;backdrop-filter:blur(14px);transition:background .2s,border-color .2s;
+}
+.nav-pill:hover{background:var(--acc-bg);border-color:var(--acc)}
 
 /* Top-right live stats */
 #stats{
@@ -141,7 +147,9 @@ body.ui-hidden #dock,body.ui-hidden #hud,body.ui-hidden #avui,body.ui-hidden #st
 <div id="vig"></div><div id="lb1"></div><div id="lb2"></div>
 
 <div id="topbar">
+  <a class="nav-pill" href="../index.html">&larr; Home</a>
   <div class="pill-bar"><span class="dot"></span><b>Smartsense</b><span>&middot; 3D Office Floor</span></div>
+  <a class="nav-pill" href="lounge-3d.html">The Lounge 3D &rarr;</a>
   <button id="hideBtn">Hide UI</button>
 </div>
 <div id="stats"></div>

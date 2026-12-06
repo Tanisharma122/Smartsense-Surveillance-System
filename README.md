@@ -14,6 +14,37 @@ An interactive full-stack spatial intelligence platform uniting **photorealistic
 
 ---
 
+## Evaluator's Guide (How to Open & Test Everything)
+
+> **Our 3D Digital Twin models and Real-Time YOLOv8 Vision work right out of the box—no complex setup required.**
+
+### Step 1: Open the Platform
+- **Option 1 — Instant Standalone (Zero Setup)**: Double-click or open **`frontend/index.html`** in Chrome/Edge.
+- **Option 2 — Full-Stack with Live YOLO Upload API**:
+  ```bash
+  cd backend
+  pip install -r requirements.txt
+  python server.py
+  ```
+  Then open **http://127.0.0.1:8000** in your browser.
+
+### Step 2: Explore the Connected Pages
+All three pages are interconnected via top navigation pills (`← Home`, `Office Floor 3D →`, `The Lounge 3D →`):
+1. **Main Landing Page (`frontend/index.html`)**:
+   - Click **Enter Smartsense** on the smooth intro overlay.
+   - View the **Live YOLO Stream** carousel, **Built by Team Lakshya** showcase, and all **16 YOLO-annotated frames** (toggle `YOLO Annotated` / `Original Images`).
+   - Upload any image in the **Real-Time YOLO Detection Studio** (when running `server.py`) to test live `yolov8s.pt` bounding-box inference.
+2. **Smartsense Office Floor 3D (`frontend/scenes/office-floor-3d.html`)**:
+   - Click **Enter Smartsense floor**.
+   - Test **Person 360°** (`W A S D` / `Arrow` keys in all directions, `Shift` to run, mouse drag to orbit 360°, `C` to cycle camera angles).
+   - Switch modes in the bottom-right dock: **Free Look**, **Top-Down**, **Cinematic**, **CCTV** (5 cameras with live `PERSONS IN FRAME` count), and **Follow Colleague**.
+   - Click **`The Lounge 3D →`** at the top-left to jump directly to The Lounge, or **`← Home`** to return to the landing page.
+3. **The Lounge 3D (`frontend/scenes/lounge-3d.html`)**:
+   - Click **Enter the lounge**.
+   - Test **Person Explorer** (walk onto the raised oak deck) and **Car Explorer** (smooth RC car chase cam), plus **Free Look**, **Top-Down**, **Cinematic**, and **CCTV**.
+
+---
+
 ## Visual Showcase
 
 ### 1. Smooth Cinematic Entry & Landing Experience
