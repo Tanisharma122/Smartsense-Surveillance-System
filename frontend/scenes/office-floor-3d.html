@@ -127,6 +127,15 @@ body.ui-hidden #dock,body.ui-hidden #hud,body.ui-hidden #avui,body.ui-hidden #st
   background:var(--panel);border:1px solid var(--line);color:var(--ink);font-size:12px;
   display:none;align-items:center;justify-content:center;user-select:none;touch-action:none;z-index:4;
 }
+#nameTag{
+  position:fixed;pointer-events:none;z-index:5;display:none;
+  transform:translate(-50%,-125%);
+  background:rgba(12,17,24,.88);border:1px solid var(--acc);border-radius:999px;
+  padding:5px 12px;font-size:11.5px;white-space:nowrap;
+  box-shadow:0 6px 20px rgba(0,0,0,.45);backdrop-filter:blur(10px);
+}
+#nameTag b{color:var(--acc);font-weight:600}
+#nameTag span{color:var(--muted);margin-left:6px;font-size:11px}
 @media (pointer:coarse){#walk{display:flex}}
 
 #intro{
@@ -165,8 +174,9 @@ body.ui-hidden #dock,body.ui-hidden #hud,body.ui-hidden #avui,body.ui-hidden #st
 
 <div id="avui">
   <button id="avcam">Camera: Back view</button>
-  <span>360° Walk: WASD / Arrows · Shift run · Drag orbit 360° · C angle</span>
+  <span>360° Walk: WASD / Arrows · Click any person for name · C angle</span>
 </div>
+<div id="nameTag"><b id="nt-name"></b><span id="nt-role"></span></div>
 <div id="walk">Walk</div>
 
 <div id="intro">
@@ -472,6 +482,19 @@ const bM = new T.MeshBasicMaterial({ map: bT, transparent: true, depthWrite: fal
 const EL = (p, rx, ry, rz, m, x = 0, y = 0, z = 0) => { const o = new T.Mesh(new T.SphereGeometry(1, 16, 12), m); o.scale.set(rx, ry, rz); o.position.set(x, y, z); o.castShadow = !LOW; p.add(o); return o; };
 const CY = (p, r0, r1, l, m, x = 0, y = 0, z = 0) => { const o = new T.Mesh(new T.CylinderGeometry(r0, r1, l, 14), m); o.position.set(x, y, z); o.castShadow = !LOW; p.add(o); return o; };
 const persons = [];
+const NAMES = [
+  ['Tanisha Sharma', 'AI / CV Lead'], ['Lakshya Verma', '3D & Graphics'], ['Aarav Patel', 'Backend Eng'],
+  ['Priya Nair', 'Frontend Dev'], ['Rohan Mehta', 'ML Engineer'], ['Ananya Joshi', 'Product'],
+  ['Kabir Shah', 'DevOps'], ['Diya Kulkarni', 'UI/UX Design'], ['Vikram Rao', 'QA Lead'],
+  ['Neha Gupta', 'Data Science'], ['Arjun Desai', 'Full-Stack'], ['Ishita Sen', 'Computer Vision'],
+  ['Siddharth Roy', 'Systems'], ['Kavya Iyer', 'Research'], ['Aditya Singh', 'Cloud Arch'],
+  ['Meera Menon', 'Analytics'], ['Rahul Kapoor', 'Security'], ['Sneha Das', 'Motion 3D'],
+  ['Karan Malhotra', 'API Eng'], ['Pooja Verma', 'Product Ops'], ['Nikhil Jain', 'Platform'],
+  ['Riya Chatterjee', 'UX Research'], ['Devansh Trivedi', 'AI Ops'], ['Aditi Bhatt', 'Frontend'],
+  ['Harsh Vardhan', 'Backend'], ['Simran Kaur', 'QA Eng'], ['Yashwant Joshi', 'Edge AI'],
+  ['Nandini Rao', 'Design']
+];
+let nameIdx = 0;
 
 function person(o) {
   const sk = mat(o.skin, 0.52), hr = mat(o.hair, 0.78), tp = mat(o.top, 0.78), pn = mat(o.pants, 0.85), sh = mat(o.shoe || 0x1a1a1c, 0.42);
@@ -518,7 +541,9 @@ function person(o) {
     th.push(t); kn.push(k);
   }
   const bl = new T.Mesh(new T.PlaneGeometry(1, 1), bM); bl.rotation.x = -Math.PI / 2; bl.position.y = 0.02; g.add(bl);
-  g.scale.setScalar(o.h || 1); g.userData = { hip, sp, head, arms, fore, th, kn, hy: 0 };
+  const meta = o.name ? [o.name, o.role || 'Smartsense Team'] : NAMES[nameIdx++ % NAMES.length];
+  g.scale.setScalar(o.h || 1); g.userData = { hip, sp, head, arms, fore, th, kn, hy: 0, name: meta[0], role: meta[1] };
+  g.traverse(ch => { ch.userData.personRoot = g; });
   scene.add(g); persons.push(g); return g;
 }
 
@@ -556,7 +581,7 @@ seats.forEach((s, k) => {
 });
 
 const turn = (h, tg, dt, r = 8) => { let d = tg - h.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); h.rotation.y += d * (1 - Math.exp(-dt * r)); };
-const av = person({ skin: 0xd9a273, hair: 0x15110d, top: 0x1f2a3d, pants: 0x38455e, shoe: 0xf0f0f0, beard: true, long: true, h: 1.02 });
+const av = person({ skin: 0xd9a273, hair: 0x15110d, top: 0x1f2a3d, pants: 0x38455e, shoe: 0xf0f0f0, beard: true, long: true, h: 1.02, name: 'Explorer', role: 'You (360° Avatar)' });
 av.position.set(0, 0, 12.5);
 
 // Roaming walkers weaving through center AND cross-aisles between rows!
@@ -640,13 +665,23 @@ function avNext() {
 }
 $('avcam').onclick = avNext;
 
-const keys = {}; let drag = false, lx = 0, ly = 0, walking = false;
-addEventListener('keydown', e => { const k = e.key.toLowerCase(); keys[k] = 1; if (k === 'c' && mode === 'avatar') avNext(); if (k === 'h') $('hideBtn').click(); });
+const keys = {}; let drag = false, moved = false, lx = 0, ly = 0, dx0 = 0, dy0 = 0, walking = false;
+const ray = new T.Raycaster(), ptr = new T.Vector2(); let selectedPerson = null;
+addEventListener('keydown', e => { const k = e.key.toLowerCase(); keys[k] = 1; if (k === 'c' && mode === 'avatar') avNext(); if (k === 'h') $('hideBtn').click(); if (k === 'escape') selectedPerson = null; });
 addEventListener('keyup', e => { keys[e.key.toLowerCase()] = 0; });
-cvs.addEventListener('pointerdown', e => { drag = true; lx = e.clientX; ly = e.clientY; });
-addEventListener('pointerup', () => { drag = false; walking = false; });
+cvs.addEventListener('pointerdown', e => { drag = true; moved = false; lx = dx0 = e.clientX; ly = dy0 = e.clientY; });
+addEventListener('pointerup', e => {
+  if (drag && !moved && e.target === cvs) {
+    ptr.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+    ray.setFromCamera(ptr, cam);
+    const hits = ray.intersectObjects(persons, true);
+    selectedPerson = hits.length ? hits[0].object.userData.personRoot : null;
+  }
+  drag = false; walking = false;
+});
 addEventListener('pointermove', e => {
   if (!drag) return;
+  if (Math.hypot(e.clientX - dx0, e.clientY - dy0) > 5) moved = true;
   if (mode === 'avatar') {
     ay -= (e.clientX - lx) * 0.005;
     ap = Math.max(-0.25, Math.min(1.2, ap + (e.clientY - ly) * 0.004));
@@ -801,6 +836,17 @@ function frame() {
   if (sc !== lastS) { lastS = sc; if (mode === 'cctv') $('cc-t').textContent = new Date().toLocaleString(); }
   if (t - lastSt > 0.5) { lastSt = t; stats(); }
   for (const s of sway) { s.o.rotation.z = Math.sin(t * 1.1 + s.ph) * s.a; s.o.rotation.x = Math.cos(t * 0.9 + s.ph) * s.a; }
+  const nt = $('nameTag');
+  if (selectedPerson && selectedPerson.visible) {
+    const wp = new T.Vector3(selectedPerson.position.x, 1.92, selectedPerson.position.z).project(cam);
+    if (wp.z < 1) {
+      nt.style.display = 'block';
+      nt.style.left = ((wp.x * 0.5 + 0.5) * innerWidth) + 'px';
+      nt.style.top = ((-wp.y * 0.5 + 0.5) * innerHeight) + 'px';
+      $('nt-name').textContent = selectedPerson.userData.name;
+      $('nt-role').textContent = selectedPerson.userData.role;
+    } else { nt.style.display = 'none'; }
+  } else { nt.style.display = 'none'; }
   R.render(scene, cam);
 }
 
