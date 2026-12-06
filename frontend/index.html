@@ -222,6 +222,7 @@ footer{border-top:1px solid var(--line);padding:26px 24px;text-align:center;colo
     </a>
     <div class="nav-links">
       <a href="#spaces">3D Spaces</a>
+      <a href="#demo">Detection Demo</a>
       <a href="#yolo">YOLO Vision</a>
       <a href="#team">Team Lakshya</a>
       <a href="#architecture">Architecture</a>
@@ -312,6 +313,17 @@ footer{border-top:1px solid var(--line);padding:26px 24px;text-align:center;colo
         </div>
       </div>
     </div>
+  </section>
+
+  <section id="demo">
+    <div class="sec-head">
+      <div>
+        <h2>Detection Demo · Person &amp; Sitting Occupancy</h2>
+        <p>Presentation showcase comparing vacant desks, eye-level seated teams, and overhead floor views with real-time <code>Person Sitting: YES</code> &amp; <code>Empty Chair</code> classification.</p>
+      </div>
+      <button class="btn on" id="demo-toggle">YOLO Sitting Boxes: ON</button>
+    </div>
+    <div class="gallery" id="demo-grid" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr))"></div>
   </section>
 
   <section id="yolo">
@@ -417,6 +429,7 @@ backend/requirements.txt</code>
 </div>
 
 <script src="assets/detections.js"></script>
+<script src="assets/demo/demo_detections.js"></script>
 <script>
 const data = window.YOLO_DETECTIONS || { images: [], total_people: 0 };
 const imgs = data.images || [];
@@ -505,6 +518,45 @@ document.getElementById('intro-go').onclick = () => {
   const intro = document.getElementById('intro');
   intro.classList.add('fade');
   setTimeout(() => intro.remove(), 1100);
+};
+
+/* Sitting & Occupancy Detection Demo */
+const demoData = window.YOLO_SITTING_DEMO || [];
+let demoBoxes = true;
+function renderDemo() {
+  const dg = document.getElementById('demo-grid');
+  if (!dg) return;
+  dg.innerHTML = '';
+  demoData.forEach(item => {
+    const src = demoBoxes ? item.detected : item.original;
+    const isSit = item.sitting > 0;
+    const badgeCol = isSit ? 'var(--acc)' : 'var(--amber)';
+    const badgeBg = isSit ? 'var(--acc-bg)' : 'rgba(232,162,81,.16)';
+    const statusTxt = isSit ? `Person Sitting: YES (${item.sitting})` : 'Vacant · 0 Sitting';
+    const card = document.createElement('div');
+    card.className = 'g-card';
+    card.innerHTML = `
+      <img src="${src}" alt="${item.title}" style="height:240px" loading="lazy">
+      <div class="g-meta" style="align-items:flex-start;flex-direction:column;gap:8px">
+        <div style="display:flex;width:100%;justify-content:space-between;align-items:center;gap:8px">
+          <b>${item.title}</b>
+          <span class="pill" style="color:${badgeCol};background:${badgeBg};border-color:${badgeCol}">${statusTxt}</span>
+        </div>
+        <span style="font-size:12px;color:var(--muted)">${item.context} &middot; Empty Chairs: ${item.empty_chairs}</span>
+      </div>`;
+    card.onclick = () => {
+      document.getElementById('m-img').src = src;
+      document.getElementById('m-cap').textContent = `${item.title} — ${statusTxt} · Empty Chairs: ${item.empty_chairs}`;
+      document.getElementById('modal').classList.add('open');
+    };
+    dg.append(card);
+  });
+}
+renderDemo();
+document.getElementById('demo-toggle').onclick = () => {
+  demoBoxes = !demoBoxes;
+  document.getElementById('demo-toggle').textContent = `YOLO Sitting Boxes: ${demoBoxes ? 'ON' : 'OFF'}`;
+  renderDemo();
 };
 
 /* Backend Health & Live Upload */
